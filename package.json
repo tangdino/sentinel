@@ -1,0 +1,1 @@
+{"description":"Sentinel — a tokenized-stock dislocation agent for Solana. Data by CoinGecko API.","engines":{"node":">=20"},"name":"sentinel","private":true,"scripts":{"agent":"node src/agent.js","agent:demo":"node src/agent.js --sample --cycles 2 --shock","start":"node src/server.js"},"type":"commonjs","version":"1.0.0"}
