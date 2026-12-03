@@ -15,6 +15,14 @@ alerts the moment a gap opens, widens, closes, or DEX activity collapses.
 
 ---
 
+## Dashboard
+
+![Sentinel dashboard — dislocation board with stale-quote guard, Analyst plan](screenshots/dashboard.png)
+
+*Live dashboard from an Analyst-plan run: the dislocation board over the tokenized-stock
+universe. Note the STALE QUOTE badges — pools with no real 24h trading are displayed but
+never alerted on — alongside the one genuine DISLOCATED token (STRCX) and its brief.*
+
 ## Quick start
 
 Requirements: Node.js ≥ 20. **Zero npm dependencies** — nothing to install.
