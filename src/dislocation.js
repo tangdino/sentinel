@@ -22,11 +22,19 @@
  * Thin-market guard: a dislocation printed off a DEX market with almost no 24h volume is
  * usually a stale/illiquid quote, not an opportunity. Records carry a confidence flag so
  * the UI and briefs can say so instead of shouting about phantom 40% "arbitrages".
+ *
+ * Stale-quote guard (added after the first Analyst-key live run, 2026-12-03): the Onchain
+ * view can surface a pool that still holds reserve but has not traded at all — its quoted
+ * price is days old and produced phantom +200-700% "dislocations" for real tokens. Below
+ * MIN_DEX_VOLUME_USD of 24h DEX volume the record is therefore STALE_QUOTE: the gap is
+ * still computed and displayed, but it never alerts, never gets a brief and never
+ * headlines as a dislocation.
  */
 
 const THRESHOLD_PCT = 1.5;   // |dislocation| at/above this = DISLOCATED (alert-worthy)
 const WATCH_PCT = 0.75;      // |dislocation| at/above this = WATCH
 const THIN_DEX_VOLUME_USD = 10_000; // below this 24h DEX volume, confidence is LOW
+const MIN_DEX_VOLUME_USD = 1_000;   // below this 24h DEX volume, the quote is stale, not a price
 
 function computeDislocation(rec) {
   const out = { ...rec };
@@ -49,9 +57,14 @@ function computeDislocation(rec) {
   const pct = ((dex - agg) / agg) * 100;
   out.dislocationPct = Math.round(pct * 100) / 100;
   out.direction = pct > 0.05 ? 'DEX_PREMIUM' : pct < -0.05 ? 'DEX_DISCOUNT' : 'ALIGNED';
+  const dexVol = rec.dex.dexVolume24hUsd;
+  if (dexVol !== null && dexVol !== undefined && dexVol < MIN_DEX_VOLUME_USD) {
+    out.status = 'STALE_QUOTE';
+    out.confidence = 'LOW';
+    return out;
+  }
   const abs = Math.abs(pct);
   out.status = abs >= THRESHOLD_PCT ? 'DISLOCATED' : abs >= WATCH_PCT ? 'WATCH' : 'ALIGNED';
-  const dexVol = rec.dex.dexVolume24hUsd;
   out.confidence = dexVol !== null && dexVol !== undefined && dexVol < THIN_DEX_VOLUME_USD ? 'LOW' : 'OK';
   return out;
 }
@@ -65,4 +78,4 @@ function analyzeAll(records) {
   return [...checked, ...rest];
 }
 
-module.exports = { analyzeAll, computeDislocation, THRESHOLD_PCT, WATCH_PCT, THIN_DEX_VOLUME_USD };
+module.exports = { analyzeAll, computeDislocation, THRESHOLD_PCT, WATCH_PCT, THIN_DEX_VOLUME_USD, MIN_DEX_VOLUME_USD };

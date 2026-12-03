@@ -36,7 +36,7 @@ function buildBrief(t, fetchedAtIso) {
   if (dex.liquidityUsd !== null && dex.liquidityUsd !== undefined) {
     lines.push(`- Pool reserve (Onchain): **${fmtUsd(dex.liquidityUsd, 0)}**`);
   } else {
-    lines.push('- Pool reserve: **not available in keyless mode** — the Onchain pool endpoint requires an API key, and tickers do not expose reserve. Sentinel reports the DEX activity proxy below instead of inventing a figure.');
+    lines.push('- Pool reserve: **not available for this market** — the Onchain view returned no reserve figure for this pool, and tickers do not expose one. Sentinel reports the DEX activity proxy below instead of inventing a figure.');
   }
   lines.push(`- Deepest-DEX 24h volume: **${fmtUsd(dex.dexVolume24hUsd, 0)}**`);
   lines.push(`- All-venue 24h volume: **${fmtUsd(t.volume24hUsd, 0)}** · market cap: **${fmtUsd(t.marketCapUsd, 0)}**`);

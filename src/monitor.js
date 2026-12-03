@@ -71,13 +71,14 @@ function diffAndAlert(analyzed, { simulated = false } = {}) {
       if (hadPrev && t.dex) { // only announce tokens that actually produced a DEX view
         alerts.push({
           ...base, type: 'NEW_ENTRY', severity: 'info',
-          evidence: `Deep-checked for the first time: aggregated $${t.aggPriceUsd ?? 'n/a'}, DEX $${t.dex.dexPriceUsd ?? 'n/a'}, dislocation ${fmtPct(t.dislocationPct)}.`,
+          evidence: `Deep-checked for the first time: aggregated $${t.aggPriceUsd ?? 'n/a'}, DEX $${t.dex.dexPriceUsd ?? 'n/a'}, dislocation ${fmtPct(t.dislocationPct)}.${t.status === 'STALE_QUOTE' ? ' Quote flagged STALE (deepest DEX market 24h volume under $1,000) — not treated as a live dislocation.' : ''}`,
         });
       }
       continue;
     }
-    const wasOut = p.dislocationPct !== null && Math.abs(p.dislocationPct) >= THRESHOLD_PCT;
-    const isOut = t.dislocationPct !== null && Math.abs(t.dislocationPct) >= THRESHOLD_PCT;
+    const wasOut = p.status ? p.status === 'DISLOCATED'
+      : p.dislocationPct !== null && Math.abs(p.dislocationPct) >= THRESHOLD_PCT;
+    const isOut = t.status === 'DISLOCATED';
     if (isOut && !wasOut) {
       alerts.push({
         ...base, type: 'DISLOCATION_DETECTED', severity: 'high',
@@ -110,7 +111,7 @@ function diffAndAlert(analyzed, { simulated = false } = {}) {
       if (actPct !== null && actPct <= DEX_ACTIVITY_DROP_PCT) {
         alerts.push({
           ...base, type: 'DEX_ACTIVITY_DROP', severity: 'medium',
-          evidence: `Deepest-DEX (${t.dex.dexName}) 24h volume fell ${actPct.toFixed(1)}% (${fmtUsd(p.dexVolume24hUsd)} -> ${fmtUsd(t.dex.dexVolume24hUsd)}) since ${p.at}. (Activity proxy — keyless mode has no pool-reserve figure.)`,
+          evidence: `Deepest-DEX (${t.dex.dexName}) 24h volume fell ${actPct.toFixed(1)}% (${fmtUsd(p.dexVolume24hUsd)} -> ${fmtUsd(t.dex.dexVolume24hUsd)}) since ${p.at}. (Activity proxy — no pool-reserve figure available for this market.)`,
         });
       }
     }
@@ -119,7 +120,7 @@ function diffAndAlert(analyzed, { simulated = false } = {}) {
   const snapshot = {};
   for (const t of checked) {
     snapshot[t.coinId] = {
-      at: now, symbol: t.symbol, aggPriceUsd: t.aggPriceUsd,
+      at: now, symbol: t.symbol, status: t.status, aggPriceUsd: t.aggPriceUsd,
       dexPriceUsd: t.dex ? t.dex.dexPriceUsd : null,
       dexName: t.dex ? t.dex.dexName : null,
       dislocationPct: t.dislocationPct,

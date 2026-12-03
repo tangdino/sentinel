@@ -71,7 +71,11 @@ CoinGecko categories ──> Universe discovery ──> DEX view fetcher ──>
      Meteora, …); the deepest non-stale, non-anomalous market wins.
 3. **Dislocation engine** (`src/dislocation.js`) — see the definition below. Tokens are
    flagged `DISLOCATED` (|gap| ≥ 1.5%), `WATCH` (≥ 0.75%) or `ALIGNED`, with a LOW
-   confidence flag when the deepest DEX market traded < $10k in 24h (probable stale quote).
+   confidence flag when the deepest DEX market traded < $10k in 24h. When that market
+   traded < $1k in 24h the quote is not a live price at all: the token is flagged
+   `STALE_QUOTE` instead — the gap is still displayed, but it never alerts, never gets
+   a brief and never headlines as a dislocation. (Added after the first Analyst-key
+   live run surfaced dead pools quoting phantom +200–700% gaps.)
 4. **Briefs** (`src/briefs.js`) — for the most dislocated tokens, a markdown brief quoting
    both prices, the gap, liquidity context and fetch timestamps. Archived in
    `archive/briefs/`, rendered in the dashboard.

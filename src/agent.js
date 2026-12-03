@@ -74,10 +74,15 @@ async function runCycle({ briefTopN = 3, forceSample = false, shock = false } = 
   const fetchedAt = new Date().toISOString();
   const analyzed = analyzeAll(records);
   const checked = analyzed.filter((r) => r.dislocationPct !== null);
+  const stale = checked.filter((r) => r.status === 'STALE_QUOTE');
+  const liveChecked = checked.filter((r) => r.status !== 'STALE_QUOTE');
   const dislocated = checked.filter((r) => r.status === 'DISLOCATED');
   decisions.push(`Universe: ${records.length} tokenized stocks; deep-checked ${checked.length} with a Solana DEX view; ${dislocated.length} beyond the ${THRESHOLD_PCT}% dislocation threshold.`);
-  if (checked.length) {
-    decisions.push(`Most dislocated: ${checked.slice(0, 3).map((t) => `${t.symbol} ${t.dislocationPct > 0 ? '+' : ''}${t.dislocationPct}%`).join(', ')}.`);
+  if (stale.length) {
+    decisions.push(`Excluded ${stale.length} stale quote(s) (deepest DEX market traded < $1,000 in 24h, so the quoted price is not live): ${stale.map((t) => t.symbol).join(', ')}.`);
+  }
+  if (liveChecked.length) {
+    decisions.push(`Most dislocated: ${liveChecked.slice(0, 3).map((t) => `${t.symbol} ${t.dislocationPct > 0 ? '+' : ''}${t.dislocationPct}%`).join(', ')}.`);
   }
 
   const briefs = [];

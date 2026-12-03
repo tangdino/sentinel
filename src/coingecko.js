@@ -191,8 +191,13 @@ async function dexViewOnchain(rec) {
     return rel && rel.id === `solana_${rec.mint}`;
   });
   if (!pools.length) return null;
-  pools.sort((a, b) => Number(b.attributes.reserve_in_usd || 0) - Number(a.attributes.reserve_in_usd || 0));
-  const top = pools[0];
+  // Prefer pools that actually traded in the last 24h: the deepest-by-reserve pool can be
+  // a dead pool whose quoted price is days old. Only when no pool traded at all do we fall
+  // back to the deepest pool overall — the dislocation engine flags that quote as stale.
+  const traded = pools.filter((p) => Number((p.attributes.volume_usd || {}).h24 || 0) > 0);
+  const candidates = traded.length ? traded : pools;
+  candidates.sort((a, b) => Number(b.attributes.reserve_in_usd || 0) - Number(a.attributes.reserve_in_usd || 0));
+  const top = candidates[0];
   const a = top.attributes;
   return {
     dexPriceUsd: a.base_token_price_usd !== null && a.base_token_price_usd !== undefined ? Number(a.base_token_price_usd) : null,
@@ -276,7 +281,9 @@ async function scanStocks({ deepLimit = 24 } = {}) {
   const maxAttempts = deepLimit + 12;
   let attempts = 0;
   let withView = 0;
-  notes.push(`Deep-checking by market cap until ${deepLimit} tokens have a Solana DEX view (max ${maxAttempts} attempts; keyless pacing makes full-universe checks slow — raise DEEP_LIMIT with an API key).`);
+  notes.push(API_KEY
+    ? `Deep-checking by market cap until ${deepLimit} tokens have a Solana DEX view (max ${maxAttempts} attempts; raise DEEP_LIMIT to check more of the universe).`
+    : `Deep-checking by market cap until ${deepLimit} tokens have a Solana DEX view (max ${maxAttempts} attempts; keyless pacing makes full-universe checks slow — raise DEEP_LIMIT with an API key).`);
   for (const rec of universe) {
     rec.source = 'live';
     if (withView >= deepLimit || attempts >= maxAttempts) { rec.dex = undefined; continue; }
