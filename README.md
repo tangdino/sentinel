@@ -1,6 +1,6 @@
 # 🛰️ Sentinel — Tokenized-Stock Dislocation Agent for Solana
 
-**Built for the Superteam × CoinGecko "Long Tail" Hackathon — AI Agents track.**
+**Built for the Superteam × CoinGecko "Long Tail" Hackathon — Trading & Financial Markets track.**
 
 Tokenized stocks (xStocks and peers) trade on Solana around the clock — including nights,
 weekends and holidays, when the underlying stock exchanges are closed. Their on-chain price
